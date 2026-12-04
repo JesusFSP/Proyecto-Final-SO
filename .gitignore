@@ -1,0 +1,4 @@
+*.o
+sim_banco_so
+auditoria_transacciones.csv
+resultados_saldos.csv
