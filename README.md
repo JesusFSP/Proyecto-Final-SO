@@ -1,6 +1,6 @@
 # Cuentas Bancarias Concurrentes
 
-Proyecto final del curso **Sistemas Operativos 2026-B** de la Escuela Profesional de Ingeniería de Sistemas, UNSA. La aplicación simula retiros, depósitos y transferencias concurrentes sobre cuentas bancarias y compara distintos mecanismos de sincronización en C++20.
+Proyecto final del curso **Sistemas Operativos 2026-B** de la Escuela Profesional de Ingeniería de Sistemas, UNSA. La aplicación simula retiros, depósitos y transferencias concurrentes sobre cuentas bancarias y compara distintos mecanismos de sincronización en C++.
 
 **Estudiante:** Silva Pino Jesús Francisco
 **Docente:** Mg. Roni Guillermo Apaza Aceituno
@@ -46,8 +46,8 @@ El programa crea o actualiza los siguientes archivos, que están excluidos del c
 
 ## Requisitos
 
-- Linux, macOS o WSL con soporte para C++20.
-- `g++` o un compilador compatible con C++20.
+- Linux, macOS o WSL con soporte para C++.
+- `g++` o un compilador compatible con C++.
 - `make`.
 - Biblioteca estándar con soporte para `<thread>`, `<semaphore>`, `<atomic>` y `<condition_variable>`.
 

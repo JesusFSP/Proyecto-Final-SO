@@ -27,7 +27,7 @@ class GestorTransacciones {
 private:
     std::vector<std::shared_ptr<CuentaBancaria>> cuentas;
     AuditorArchivo& auditor;
-    // Semaforo contador (C++20) que limita la concurrencia maxima de acceso a E/S o cajeros activos
+    // Semaforo contador (C++) que limita la concurrencia maxima de acceso a E/S o cajeros activos
     std::counting_semaphore<8> semaforoCajeros{4};
 
     double calcularMasaTotal(bool usarAtomico = false) const;

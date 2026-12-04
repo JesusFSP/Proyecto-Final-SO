@@ -86,7 +86,7 @@ int main() {
     std::cout << "===================================================================================\n";
     std::cout << "  UNSA - EPIS | SISTEMAS OPERATIVOS (2026-B) | TRABAJO FINAL DE SINCRONIZACION\n";
     std::cout << "  Estudiante: Silva Pino Jesus Francisco\n";
-    std::cout << "  Problema: Cuentas Bancarias - Retiros y Transferencias Simultaneas (C++20)\n";
+    std::cout << "  Problema: Cuentas Bancarias - Retiros y Transferencias Simultaneas (C++)\n";
     std::cout << "===================================================================================\n\n";
 
     // Limpiar archivo de resumen previo
