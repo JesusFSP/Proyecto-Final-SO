@@ -4,6 +4,37 @@ Proyecto de Sistemas Operativos que implementa una simulación bancaria concurre
 
 La aplicación permite iniciar, pausar, reanudar y detener trabajadores concurrentes, cambiar el mecanismo de sincronización, observar el estado de cada hilo y consultar la auditoría de operaciones desde el navegador.
 
+## Contexto Académico
+
+- **Curso:** Sistemas Operativos 2026-B
+- **Institución:** Universidad Nacional de San Agustín de Arequipa, Escuela Profesional de Ingeniería de Sistemas
+- **Estudiante:** Silva Pino Jesús Francisco
+- **Docente:** Mg. Roni Guillermo Apaza Aceituno
+- **Tema:** Cuentas bancarias, retiros y transferencias simultáneas
+
+Los entregables asociados están disponibles en el repositorio:
+
+- [Informe del proyecto](Informe_Proyecto_Final_SO.pdf)
+- [Presentación del proyecto](Presentacion_Proyecto_Final_SO.pdf)
+
+## Objetivos Del Proyecto
+
+- Representar el acceso concurrente a un recurso bancario compartido.
+- Mostrar cómo una secuencia leer-modificar-escribir puede perder actualizaciones si no se coordina.
+- Comparar exclusión mutua, espera condicional, operaciones atómicas y semáforos.
+- Medir la consistencia del saldo y el rendimiento bajo distintas cantidades de hilos.
+- Registrar las operaciones para facilitar la inspección y auditoría de la simulación.
+
+## Modelo De Consistencia
+
+El panel mantiene dos referencias para visualizar el comportamiento de la concurrencia:
+
+- **Saldo real:** valor observado en la cuenta compartida.
+- **Saldo teórico:** valor esperado a partir de las operaciones aceptadas.
+- **Discrepancia:** diferencia entre ambos valores. Una diferencia distinta de cero evidencia una actualización perdida o un estado inconsistente.
+
+El dinero se representa mediante enteros en la implementación actual de la GUI. Esto evita errores de redondeo durante las operaciones simuladas y permite comparar saldos exactamente.
+
 ## Características
 
 - Simulación de operaciones bancarias concurrentes sobre un saldo compartido.
@@ -155,6 +186,32 @@ Selecciona **`std::atomic`** para observar actualizaciones mediante CAS (`compar
 
 Selecciona **`std::counting_semaphore`**, usa más hilos que permisos, por ejemplo 10 hilos y 2 permisos. El panel mostrará hilos esperando un permiso y limitará la cantidad de cajeros activos.
 
+## Metodología Y Resultados Del Informe
+
+El informe asociado presenta una evaluación experimental independiente de la interfaz web. Su escenario utiliza transferencias concurrentes entre cuentas, 1.000 operaciones por hilo, 2, 4, 8 y 16 hilos, y tres repeticiones por combinación. La masa monetaria se considera íntegra cuando la suma final de los saldos coincide exactamente con la suma inicial.
+
+Resultados principales del entorno utilizado en el informe:
+
+| Mecanismo | Integridad observada | Interpretación |
+| --- | ---: | --- |
+| Sin sincronización | 0% | Presentó actualizaciones perdidas y discrepancias monetarias. |
+| Mutex | 100% | Conservó la masa monetaria y protegió el acceso compartido. |
+| Semáforo + mutex | 100% | Limitó la concurrencia y mantuvo la protección del mutex. |
+| Monitor | 100% | Permitió esperar por fondos mediante una condición. |
+| CAS atómico | 100% al finalizar | Actualizó saldos individuales atómicamente; no convierte dos cuentas en una transacción indivisible. |
+
+En ese entorno, CAS obtuvo los menores tiempos promedio, aunque este resultado depende de la carga, el procesador y el compilador. El semáforo no sustituye al mutex: controla cuántos hilos pueden avanzar, mientras el mutex protege el estado compartido.
+
+La interfaz web actual es una extensión interactiva con una cuenta compartida, controles en vivo y telemetría. Por ello, sus tiempos y configuraciones no deben compararse directamente con la tabla del informe; ambos componentes ilustran los mismos conceptos de sincronización con cargas diferentes.
+
+## Decisiones De Diseño
+
+- El acceso al CSV se protege con un mutex independiente para que la auditoría no mezcle líneas escritas por distintos hilos.
+- La pausa utiliza una variable de condición para suspender trabajadores sin consumir CPU innecesariamente.
+- El servidor crea un hilo de aceptación y un hilo separado por cliente, y devuelve JSON para alimentar el panel.
+- Se bloquea el acceso fuera del directorio `web` para evitar rutas relativas con `..` en las solicitudes HTTP.
+- La carpeta `build/` contiene únicamente productos de compilación y `datos/` contiene resultados reproducibles de ejecución; ninguno es necesario para compilar desde cero.
+
 ## Auditoría CSV
 
 Al iniciar el programa se crea automáticamente:
@@ -191,3 +248,11 @@ Presiona **Enter** en la terminal donde se ejecuta el servidor o envía `Ctrl+C`
 - El modo sin sincronización es intencionalmente inseguro y solo sirve para demostrar condiciones de carrera.
 - CAS protege actualizaciones atómicas individuales; no convierte por sí solo una operación entre dos cuentas en una transacción indivisible.
 - Los resultados dependen del procesador, sistema operativo, compilador y carga del equipo.
+- Para un sistema financiero real se necesitarían transacciones con atomicidad, consistencia, aislamiento y durabilidad, además de autenticación, autorización, recuperación ante fallos y persistencia transaccional.
+
+## Referencias
+
+- Silberschatz, Galvin y Gagne, *Operating System Concepts*, 10.ª edición.
+- Tanenbaum y Bos, *Modern Operating Systems*, 4.ª edición.
+- Anthony Williams, *C++ Concurrency in Action*, 2.ª edición.
+- ISO/IEC 14882:2020, estándar del lenguaje C++.
