@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Simulador de Sincronización Bancaria — Sistemas Operativos</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-brand">
+      <div class="pulse-dot" id="statusDot"></div>
+      <div>
+        <h1>Simulador Bancario Concurrente (C++)</h1>
+        <p>Telemetría en Tiempo Real · Primitivas de Sincronización de Sistemas Operativos</p>
+      </div>
+    </div>
+    <div class="topbar-status">
+      <span class="badge" id="badgeEstado">DETENIDO</span>
+      <span class="badge badge-mec" id="badgeMecanismo">std::mutex</span>
+    </div>
+  </header>
+
+  <main class="dashboard">
+    <!-- PANEL DE CONTROL -->
+    <section class="card panel-control">
+      <h2>Control de Simulación</h2>
+
+      <div class="form-group">
+        <label for="selectMecanismo">Mecanismo de Sincronización</label>
+        <select id="selectMecanismo">
+          <option value="sin_sincronizacion">Sin Sincronización (Race Condition)</option>
+          <option value="mutex" selected>std::mutex (Exclusión Mutua)</option>
+          <option value="condition_variable">std::condition_variable (Espera Condicional)</option>
+          <option value="atomic">std::atomic (Compare-And-Swap Lock-Free)</option>
+          <option value="semaphore">std::counting_semaphore (Pool de Cajeros)</option>
+        </select>
+      </div>
+
+      <div class="grid-2">
+        <div class="form-group">
+          <label for="inputHilos">Hilos Trabajadores</label>
+          <input type="number" id="inputHilos" min="1" max="32" value="8" />
+        </div>
+        <div class="form-group">
+          <label for="inputSemaforo">Permisos Semáforo</label>
+          <input type="number" id="inputSemaforo" min="1" max="16" value="2" />
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="form-group">
+          <label for="inputSaldo">Saldo Inicial ($)</label>
+          <input type="number" id="inputSaldo" min="0" max="1000000" step="100" value="1000" />
+        </div>
+        <div class="form-group">
+          <label for="inputMonto">Monto por Op ($)</label>
+          <input type="number" id="inputMonto" min="1" max="100000" step="10" value="100" />
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="inputOps">Operaciones por Hilo (0 = continuo)</label>
+        <input type="number" id="inputOps" min="0" max="5000" step="10" value="60" />
+      </div>
+
+      <div class="form-group">
+        <div class="slider-header">
+          <label for="sliderVelocidad">Retardo por Operación</label>
+          <span id="lblVelocidad">80 ms</span>
+        </div>
+        <input type="range" id="sliderVelocidad" min="0" max="500" step="5" value="80" />
+        <div class="slider-hints">
+          <span>0 ms (Máx. estrés)</span>
+          <span>500 ms (Paso lento)</span>
+        </div>
+      </div>
+
+      <div class="btn-group">
+        <button id="btnIniciar" class="btn btn-primary">Iniciar</button>
+        <button id="btnPausar" class="btn btn-warning" disabled>Pausar</button>
+        <button id="btnDetener" class="btn btn-danger" disabled>Detener</button>
+      </div>
+
+      <div class="info-box" id="descripcionMecanismo">
+        <strong>std::mutex:</strong> Garantiza que solo un hilo acceda a la sección crítica del saldo a la vez. Cero pérdida de datos.
+      </div>
+    </section>
+
+    <!-- COLUMNA CENTRAL Y DERECHA -->
+    <div class="main-content">
+      <!-- KPIs -->
+      <section class="kpi-grid">
+        <div class="card kpi-card">
+          <span class="kpi-label">Saldo Real en Cuenta</span>
+          <span class="kpi-value" id="kpiSaldoReal">$1,000</span>
+          <span class="kpi-sub">Lectura actual de memoria</span>
+        </div>
+        <div class="card kpi-card">
+          <span class="kpi-label">Saldo Teórico Esperado</span>
+          <span class="kpi-value" id="kpiSaldoTeorico">$1,000</span>
+          <span class="kpi-sub">Balance matemático exacto</span>
+        </div>
+        <div class="card kpi-card" id="cardDiscrepancia">
+          <span class="kpi-label">Discrepancia (Race Error)</span>
+          <span class="kpi-value" id="kpiDiscrepancia">$0</span>
+          <span class="kpi-sub" id="kpiDiscrepanciaSub">Integridad verificada</span>
+        </div>
+        <div class="card kpi-card">
+          <span class="kpi-label">Throughput / Ops</span>
+          <span class="kpi-value" id="kpiThroughput">0.0 ops/s</span>
+          <span class="kpi-sub" id="kpiOpsDetalle">0 exitosas · 0 rechazadas</span>
+        </div>
+      </section>
+
+      <!-- VISUALIZACIÓN DE HILOS -->
+      <section class="card">
+        <div class="section-header">
+          <h2>Estado de Hilos Trabajadores en Vivo</h2>
+          <div class="legend">
+            <span class="leg-item"><i class="dot critica"></i>Sección Crítica</span>
+            <span class="leg-item"><i class="dot mutex"></i>Bloqueado Mutex</span>
+            <span class="leg-item"><i class="dot cv"></i>Espera CV</span>
+            <span class="leg-item"><i class="dot sem"></i>Espera Semáforo</span>
+            <span class="leg-item"><i class="dot idle"></i>Inactivo</span>
+            <span class="leg-item"><i class="dot done"></i>Finalizado</span>
+          </div>
+        </div>
+        <div class="threads-grid" id="threadsGrid"></div>
+      </section>
+
+      <!-- GRÁFICA EVOLUTIVA Y AUDITORÍA CSV -->
+      <section class="bottom-grid">
+        <div class="card">
+          <div class="section-header">
+            <h2>Evolución del Saldo (Real vs. Teórico)</h2>
+            <span class="kpi-sub" id="lblTiempo">Tiempo: 0.0 s</span>
+          </div>
+          <div class="canvas-wrapper">
+            <canvas id="chartSaldo" width="600" height="240"></canvas>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="section-header">
+            <h2>Auditoría CSV en Tiempo Real</h2>
+            <a href="/api/csv" class="btn btn-sm btn-secondary">Descargar CSV</a>
+          </div>
+          <div class="table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Hora</th>
+                  <th>Hilo</th>
+                  <th>Operación</th>
+                  <th>Monto</th>
+                  <th>Estado</th>
+                  <th>Saldo</th>
+                </tr>
+              </thead>
+              <tbody id="tablaLogs"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script src="/app.js"></script>
+</body>
+</html>
