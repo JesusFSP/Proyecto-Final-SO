@@ -6,11 +6,11 @@ La aplicación permite iniciar, pausar, reanudar y detener trabajadores concurre
 
 ## Contexto Académico
 
-- **Curso:** Sistemas Operativos 2026-B
-- **Institución:** Universidad Nacional de San Agustín de Arequipa, Escuela Profesional de Ingeniería de Sistemas
-- **Estudiante:** Silva Pino Jesús Francisco
-- **Docente:** Mg. Roni Guillermo Apaza Aceituno
-- **Tema:** Cuentas bancarias, retiros y transferencias simultáneas
+- **Curso:** Por completar
+- **Institución:** Por completar
+- **Estudiante:** Silva Pino Jesus Francisco
+- **Docente:** Por completar
+- **Tema:** Por completar
 
 Los entregables asociados están disponibles en el repositorio:
 
