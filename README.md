@@ -6,11 +6,14 @@ La aplicación permite iniciar, pausar, reanudar y detener trabajadores concurre
 
 ## Contexto Académico
 
-- **Curso:** Por completar
-- **Institución:** Por completar
-- **Estudiante:** Silva Pino Jesus Francisco
-- **Docente:** Por completar
-- **Tema:** Por completar
+- **Curso:** Sistemas Operativos
+- **Modalidad:** Trabajo individual
+- **Institución:** Universidad Nacional de San Agustín de Arequipa, Facultad de Ingeniería de Producción y Servicios, Escuela Profesional de Ingeniería de Sistemas
+- **Estudiante:** Silva Pino Jesús Francisco
+- **CUI:** 20140864
+- **Docente:** Mg. Roni Guillermo Apaza Aceituno
+- **Lugar y año:** Arequipa, Perú - 2026
+- **Tema:** Cuentas bancarias, retiros y transferencias simultáneas
 
 Los entregables asociados están disponibles en el repositorio:
 
